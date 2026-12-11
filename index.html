@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#5b34e8"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Dirección 360"><link rel="apple-touch-icon" href="assets/icons/icon-192.png"><link rel="icon" href="assets/icons/icon-192.png"><meta name="description" content="Dirección 360°, aprende dirección administrativa con juegos y desafíos.">
+  <title>Dirección 360°</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet"><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="intro-lock">
+
+<!-- PANTALLA INICIAL DE PRESENTACIÓN -->
+<div class="intro-screen" id="introScreen">
+
+    <video id="introVideo"
+           class="intro-video"
+           autoplay
+           muted
+           playsinline
+           preload="auto">
+
+        <source src="assets/video/intro-direccion360.mp4"
+                type="video/mp4">
+    </video>
+
+    <div class="intro-overlay"></div>
+
+    <div class="intro-content">
+
+        <span class="intro-label">BIENVENIDO A TU EXPERIENCIA</span>
+
+        <h1>DIRECCIÓN <span>360°</span></h1>
+
+        <p>Aprende · Decide · Lidera</p>
+
+        <div class="intro-buttons">
+
+            <button id="soundIntro">
+                🔇 Activar sonido
+            </button>
+
+            <button id="skipIntro">
+                Omitir presentación →
+            </button>
+
+            <button id="playIntro" class="is-hidden">
+                ▶ Reproducir presentación
+            </button>
+
+        </div>
+
+    </div>
+</div>
+
+<!-- APLICACIÓN PRINCIPAL -->
+<div class="app-shell">
+
+  <header class="app-header">
+    <a class="brand" href="#inicio" aria-label="Dirección 360 inicio"><span class="brand-icon">360°</span><span>Dirección <b>360°</b></span></a>
+    <div class="hud"><button class="streak sound" id="soundToggle"></button><button class="streak" id="streakBtn" aria-label="Racha de aprendizaje">🔥 <span id="streak">1</span></button></div>
+  </header>
+  <main id="appMain">
+    <section class="screen active" id="screen-inicio">
+      <div class="welcome-card">
+        <div class="welcome-copy"><span class="eyebrow">¡HOLA, EXPLORADOR!</span><h1>Aprende a dirigir.<br><em>Inspira a otros.</em></h1><p>Tu aventura para convertirte en un gran líder comienza aquí.</p><button class="btn btn-light" data-go="aprender">Continuar aprendiendo <span>→</span></button></div>
+        <img class="welcome-character" src="assets/img/ana-saludando.png" alt="Ana saludando" onerror="this.classList.add('image-missing')">
+        <span class="decor-star star-a">✦</span><span class="decor-star star-b">✧</span>
+      </div>
+      <div class="quick-stats">
+        <article class="quick-stat xp"><span>⚡</span><div><strong id="xpValue">0</strong><small>Puntos XP</small></div></article>
+        <article class="quick-stat level"><span>🏆</span><div><strong id="levelValue">1</strong><small>Nivel</small></div></article>
+        <article class="quick-stat done"><span>📚</span><div><strong id="doneValue">0/7</strong><small>Completados</small></div></article>
+      </div>
+      <section class="section-block"><div class="section-title"><div><span class="eyebrow">TU CAMINO</span><h2>Continúa tu aventura</h2></div><button class="text-link" data-go="aprender">Ver todo</button></div>
+        <div class="progress-card"><div class="progress-top"><div><b>Progreso general</b><small id="progressText">0% completado</small></div><span class="progress-emoji">🚀</span></div><div class="progress-track"><span id="progressBar"></span></div></div>
+      </section>
+      <section class="section-block"><div class="section-title"><div><span class="eyebrow">RETO DEL DÍA</span><h2>Piensa como líder</h2></div><span class="pill-new">+50 XP</span></div>
+        <button class="daily-card" id="dailyChallenge"><div class="daily-icon">🧩</div><div><b>Una decisión importante</b><small>Resuelve una situación de equipo.</small></div><span class="arrow">›</span></button>
+      </section>
+      <div class="guide-strip"><img src="assets/img/max-saludando.png" alt="Max saludando" onerror="this.style.display='none'"><div><b>¡Max tiene algo que decirte!</b><p>Aprender es avanzar un paso a la vez.</p></div><span>💬</span></div>
+    </section>
+
+    <section class="screen" id="screen-aprender">
+      <div class="page-heading"><span class="eyebrow">RUTA DE APRENDIZAJE</span><h1>¡Vamos a aprender!</h1><p>Completa cada unidad y desbloquea nuevos logros.</p></div>
+      <div class="course-banner"><div><span>CAPÍTULO 14</span><b>Fundamentos de dirección</b><small>7 unidades · Aprende a tu ritmo</small></div><div class="course-art">🧭</div></div>
+      <div class="section-title module-heading"><div><span class="eyebrow">TU CONTENIDO</span><h2>Elige una unidad</h2></div><span class="tiny-count" id="moduleCount">0/7</span></div>
+      <div class="module-list" id="moduleList"></div>
+    </section>
+
+    <section class="screen" id="screen-retos">
+      <div class="hero-wrap"><div class="page-heading"><span class="eyebrow">ZONA DE JUEGO</span><h1>¡Hora de los retos!</h1><p>Demuestra lo que sabes tomando decisiones.</p></div>
+      <div class="game-hero"><div><span class="eyebrow">MISIÓN ESPECIAL</span><h2>El desafío del líder</h2><p>Tu equipo necesita orientación. ¿Qué harías?</p><button class="btn btn-light" id="startChallenge">Jugar ahora <span>→</span></button></div><img src="assets/img/max-pista.png" alt="Max te da una pista" onerror="this.style.display='none'"></div></div>
+      <div class="section-title"><div><span class="eyebrow">ENTRENA TUS HABILIDADES</span><h2>Minijuegos</h2></div></div>
+      <div class="game-grid"><button class="game-tile tile-yellow" id="gameTrue"><span>💡</span><b>¿Mito o realidad?</b><small>Identifica conceptos</small></button><button class="game-tile tile-pink" id="gameDecision"><span>🎯</span><b>Decisión rápida</b><small>Elige la mejor acción</small></button><button class="game-tile tile-blue" id="gameQuiz"><span>🧠</span><b>Desafío relámpago</b><small>Preguntas sorpresa</small></button><button class="game-tile tile-green" data-go="aprender"><span>🗺️</span><b>Explorar unidades</b><small>Repasa lo aprendido</small></button></div>
+    </section>
+
+    <section class="screen" id="screen-perfil">
+      <div class="profile-top"><div class="profile-avatar">🧑‍🎓</div><img src="assets/img/ana-presentando.png" alt="Ana presentando tus logros" style="height:100px;max-width:150px;object-fit:contain;margin:0 auto 4px" onerror="this.style.display='none'"><span class="eyebrow">MI ESPACIO</span><h1>¡Vas muy bien!</h1><p>Tu progreso se guarda en este dispositivo.</p></div>
+      <div class="profile-level"><div><small>NIVEL ACTUAL</small><h2 id="profileLevel">Explorador novato</h2><p><b id="profileXP">0</b> XP acumulados</p></div><div class="medal">🏅</div></div>
+      <div class="section-title"><div><span class="eyebrow">TUS LOGROS</span><h2>Colección de insignias</h2></div></div>
+      <div class="badges-grid"><div class="badge-card"><span>🌱</span><b>Primer paso</b><small>Inicia tu aventura</small></div><div class="badge-card"><span>📖</span><b>Aprendiz</b><small>Completa una unidad</small></div><div class="badge-card"><span>⚡</span><b>Imparable</b><small>Acumula 100 XP</small></div><div class="badge-card"><span>👑</span><b>Líder 360</b><small>Completa todo</small></div></div>
+      <button class="btn btn-purple" id="installBtn">📲 Instalar app en mi teléfono</button>
+      <button class="reset-btn" id="resetProgress">Reiniciar mi progreso</button>
+    </section>
+  </main>
+  <nav class="bottom-nav" aria-label="Navegación principal"><button class="nav-item selected" data-go="inicio"><span>🏠</span><small>Inicio</small></button><button class="nav-item" data-go="aprender"><span>📚</span><small>Aprender</small></button><button class="nav-item" data-go="retos"><span>🎮</span><small>Retos</small></button><button class="nav-item" data-go="perfil"><span>👤</span><small>Perfil</small></button></nav>
+</div>
+<div class="modal-layer" id="modalLayer" aria-hidden="true"><section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="modal-close" id="modalClose" aria-label="Cerrar">×</button><div id="modalBody"></div></section></div>
+<div class="toast" id="toast" role="status"></div>
+<script src="app.js"></script><script>if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./service-worker.js').catch(()=>{});</script>
+</body></html>
