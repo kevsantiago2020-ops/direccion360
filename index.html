@@ -3,7 +3,12 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#5b34e8"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Dirección 360"><link rel="apple-touch-icon" href="assets/icons/icon-192.png"><link rel="icon" href="assets/icons/icon-192.png"><meta name="description" content="Dirección 360°, aprende dirección administrativa con juegos y desafíos.">
-  <title>Dirección 360°</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet"><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="styles.css">
+  <title>Dirección 360°</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="estilos.css">
 </head>
 
 <body class="intro-lock">
@@ -87,10 +92,10 @@
     </section>
 
     <section class="screen" id="screen-retos">
-      <div class="hero-wrap"><div class="page-heading"><span class="eyebrow">ZONA DE JUEGO</span><h1>¡Hora de los retos!</h1><p>Demuestra lo que sabes tomando decisiones.</p></div>
+      <div class="hero-wrap"><div class="page-heading"><span class="eyebrow">VIDEOS ANIMADOS</span><h1>¡Aprende en movimiento!</h1><p>Mini clases con Ana y Max, sin preguntas.</p></div>
       <div class="game-hero"><div><span class="eyebrow">MISIÓN ESPECIAL</span><h2>El desafío del líder</h2><p>Tu equipo necesita orientación. ¿Qué harías?</p><button class="btn btn-light" id="startChallenge">Jugar ahora <span>→</span></button></div><img src="assets/img/max-pista.png" alt="Max te da una pista" onerror="this.style.display='none'"></div></div>
-      <div class="section-title"><div><span class="eyebrow">ENTRENA TUS HABILIDADES</span><h2>Minijuegos</h2></div></div>
-      <div class="game-grid"><button class="game-tile tile-yellow" id="gameTrue"><span>💡</span><b>¿Mito o realidad?</b><small>Identifica conceptos</small></button><button class="game-tile tile-pink" id="gameDecision"><span>🎯</span><b>Decisión rápida</b><small>Elige la mejor acción</small></button><button class="game-tile tile-blue" id="gameQuiz"><span>🧠</span><b>Desafío relámpago</b><small>Preguntas sorpresa</small></button><button class="game-tile tile-green" data-go="aprender"><span>🗺️</span><b>Explorar unidades</b><small>Repasa lo aprendido</small></button></div>
+      <div class="section-title"><div><span class="eyebrow">MINI CLASES ANIMADAS</span><h2>Elige un video</h2></div><span class="tiny-count" id="vidCount">0/7</span></div>
+      <div class="vid-list" id="videoList"></div>
     </section>
 
     <section class="screen" id="screen-perfil">
@@ -102,7 +107,7 @@
       <button class="reset-btn" id="resetProgress">Reiniciar mi progreso</button>
     </section>
   </main>
-  <nav class="bottom-nav" aria-label="Navegación principal"><button class="nav-item selected" data-go="inicio"><span>🏠</span><small>Inicio</small></button><button class="nav-item" data-go="aprender"><span>📚</span><small>Aprender</small></button><button class="nav-item" data-go="retos"><span>🎮</span><small>Retos</small></button><button class="nav-item" data-go="perfil"><span>👤</span><small>Perfil</small></button></nav>
+  <nav class="bottom-nav" aria-label="Navegación principal"><button class="nav-item selected" data-go="inicio"><span>🏠</span><small>Inicio</small></button><button class="nav-item" data-go="aprender"><span>📚</span><small>Aprender</small></button><button class="nav-item" data-go="retos"><span>🎬</span><small>Videos</small></button><button class="nav-item" data-go="perfil"><span>👤</span><small>Perfil</small></button></nav>
 </div>
 <div class="modal-layer" id="modalLayer" aria-hidden="true"><section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="modal-close" id="modalClose" aria-label="Cerrar">×</button><div id="modalBody"></div></section></div>
 <div class="toast" id="toast" role="status"></div>

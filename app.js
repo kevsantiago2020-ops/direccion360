@@ -451,14 +451,12 @@ $$('[data-go]').forEach((b) => b.addEventListener('click', () => go(b.dataset.go
 
 $('#dailyChallenge').onclick = challenge;
 $('#startChallenge').onclick = leaderGame;
-$('#gameDecision').onclick = challenge;
-$('#gameTrue').onclick = trueFalse;
-$('#gameQuiz').onclick = miniQuiz;
 
 $('#resetProgress').onclick = () => {
 if (confirm('¿Seguro que deseas borrar tus puntos y unidades completadas?')) {
 state.xp = 0;
 state.completed = [];
+  localStorage.removeItem('d360_vids'); watched.length = 0; renderVideos();
 save();
 renderModules();
 toast('Tu progreso se ha reiniciado');
@@ -716,3 +714,118 @@ function gEnd(crisis) {
   $('#gAgain').onclick = leaderGame;
   $('#gExit').onclick = () => { $('#gameLayer').classList.remove('open'); document.body.classList.remove('intro-lock'); };
 }
+
+
+/* ===== MINI CLASES ANIMADAS (videos dentro de la app) ===== */
+const videoScenes = {
+  1: [['Dirigir es orientar', 'La dirección es la etapa del proceso administrativo que pone en marcha lo planeado y organizado. Su misión es orientar los esfuerzos de las personas hacia los objetivos de la organización.', [['🧭', 'Guiar'], ['🎯', 'Objetivos'], ['👥', 'Personas']]],
+      ['Guiar, influir y coordinar', 'Para lograrlo, quien dirige guía al equipo, influye en su forma de trabajar con la comunicación y el ejemplo, y coordina las actividades para que todos avancen en la misma dirección.', [['🧭', 'Guiar'], ['🌟', 'Influir'], ['🔗', 'Coordinar']]],
+      ['De los planes a la acción', 'Sin dirección, los planes se quedan en el papel. Dirigir convierte lo planeado en acciones concretas, día a día, a través de las personas.', [['📝', 'Planes'], ['🗣️', 'Orientación'], ['✅', 'Resultados']]]],
+  2: [['Dirección en todos los niveles', 'La dirección no es solo del jefe principal. Se ejerce en los distintos niveles jerárquicos de la organización, y todos contribuyen a coordinar el trabajo.', [['🏛️', 'Alta'], ['🏢', 'Media'], ['🔧', 'Operativa']]],
+      ['Alta dirección y dirección media', 'En la alta dirección se definen el rumbo y las grandes decisiones. En la dirección media esas decisiones se traducen en programas y se coordina a las distintas áreas.', [['🔭', 'Rumbo'], ['🗂️', 'Programas'], ['🔗', 'Coordinación']]],
+      ['El nivel operativo', 'En el nivel operativo se guía el trabajo diario del personal y se cuida que las tareas se cumplan. Cada nivel tiene responsabilidades propias.', [['👷', 'Supervisión'], ['📋', 'Tareas'], ['🤝', 'Apoyo']]]],
+  3: [['Dos formas de ver a las personas', 'Douglas McGregor presentó dos perspectivas sobre las personas en el trabajo: la Teoría X y la Teoría Y.', [['👨‍🏫', 'McGregor'], ['❌', 'Teoría X'], ['✅', 'Teoría Y']]],
+      ['Teoría X: control', 'La Teoría X parte de supuestos tradicionales: considera que las personas necesitan control, supervisión cercana y reglas claras para cumplir.', [['👀', 'Control'], ['📏', 'Reglas'], ['⏰', 'Presión']]],
+      ['Teoría Y: confianza', 'La Teoría Y considera que las personas pueden asumir responsabilidades y autodirigirse cuando se les da confianza y participación.', [['🤝', 'Confianza'], ['💡', 'Participación'], ['🙋', 'Responsabilidad']]]],
+  4: [['Cuatro sistemas administrativos', 'Rensis Likert describió cuatro sistemas administrativos. Se diferencian por la confianza, la comunicación, la toma de decisiones y la participación de los miembros.', [['🤝', 'Confianza'], ['💬', 'Comunicación'], ['🗳️', 'Decisiones']]],
+      ['Sistemas autoritarios', 'En el autoritario explotador, las decisiones vienen de arriba y casi no hay confianza. En el autoritario benevolente, el jefe sigue decidiendo, pero con cierta condescendencia.', [['🔒', 'Explotador'], ['🙂', 'Benevolente']]],
+      ['Consultivo y participativo', 'En el sistema consultivo se pide opinión al equipo. En el participativo hay mucha confianza y los miembros participan en las decisiones.', [['💬', 'Consultivo'], ['🤝', 'Participativo']]]],
+  5: [['Poner en marcha', 'La dirección permite poner en marcha lo planeado y organizado. Es el momento en que las ideas se convierten en trabajo real.', [['📝', 'Planear'], ['🗂️', 'Organizar'], ['▶️', 'Dirigir']]],
+      ['Tres apoyos clave', 'Para hacerlo, la dirección se apoya en la comunicación, el liderazgo y la motivación.', [['💬', 'Comunicación'], ['⭐', 'Liderazgo'], ['🔥', 'Motivación']]],
+      ['Hacia los objetivos', 'Con estos elementos se orienta el trabajo de las personas para que sus esfuerzos avancen hacia los objetivos de la organización.', [['👥', 'Equipo'], ['➡️', 'Orientación'], ['🎯', 'Objetivos']]]],
+  6: [['Las personas, en el centro', 'Dirigir implica relacionarse con las personas de la organización. Ellas son el centro de esta función.', [['👥', 'Personas'], ['🤝', 'Relaciones']]],
+      ['Coordinar esfuerzos', 'La coordinación ayuda a integrar los esfuerzos de cada persona, para que el trabajo del equipo encaje y avance.', [['🔗', 'Coordinación'], ['🧩', 'Integración']]],
+      ['Comunicar y relacionarse', 'La comunicación y el manejo de las relaciones mantienen al equipo orientado hacia los objetivos comunes.', [['💬', 'Comunicación'], ['🤝', 'Relaciones'], ['🎯', 'Objetivos comunes']]]],
+  7: [['Una visión humana', 'La Teoría Z plantea una visión de la organización que destaca la confianza y las relaciones humanas.', [['❤️', 'Confianza'], ['🤝', 'Relaciones']]],
+      ['Compromiso y participación', 'También resalta el compromiso y la participación de las personas en la vida de la organización.', [['🙌', 'Compromiso'], ['🗳️', 'Participación']]],
+      ['El vínculo con la organización', 'Pone atención en el vínculo entre las personas y la organización, y en cómo ambas se fortalecen mutuamente.', [['🏢', 'Organización'], ['🔗', 'Vínculo'], ['👥', 'Personas']]]]
+};
+const watched = JSON.parse(localStorage.getItem('d360_vids') || '[]');
+const artImg = (id) => `<img src="assets/unidades/unidad-${id}.png" onerror="this.onerror=null;this.src='assets/unidades/unidad-${id}.svg'" alt="">`;
+
+function renderVideos() {
+  $('#vidCount').textContent = `${watched.length}/${modules.length}`;
+  $('#videoList').innerHTML = modules.map((m) => `
+    <button class="vid-card" data-vid="${m.id}">
+      <div class="vid-thumb">${artImg(m.id)}<span class="vid-play">▶</span></div>
+      <div class="vid-info"><small>VIDEO ${m.id} · 1 min</small><b>${m.title}</b><span>${watched.includes(m.id) ? '✅ Visto' : '🎬 Mini clase animada'}</span></div>
+    </button>`).join('');
+  $$('[data-vid]').forEach((b) => b.onclick = () => playVideo(Number(b.dataset.vid)));
+}
+
+let V = null;
+const vMascots = ['ana-explicando', 'max-saludando', 'ana-pensando', 'max-celebrando'];
+function vStop() { if (V) V.tok++; try { speechSynthesis.cancel(); } catch (e) {} }
+function vClose() { vStop(); $('#vidLayer').classList.remove('open'); document.body.classList.remove('intro-lock'); renderVideos(); }
+function vSpeak(txt, maxMs) {
+  return new Promise((res) => {
+    const t = setTimeout(res, maxMs);
+    if (!soundOn || !('speechSynthesis' in window)) { clearTimeout(t); return res(); }
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(txt); u.lang = 'es-MX';
+      const v = speechSynthesis.getVoices().find((x) => /^es/i.test(x.lang)); if (v) u.voice = v;
+      u.onend = u.onerror = () => { clearTimeout(t); res(); };
+      speechSynthesis.speak(u);
+    } catch (e) { clearTimeout(t); res(); }
+  });
+}
+
+function playVideo(id) {
+  const m = modules.find((x) => x.id === id);
+  const sc = [...videoScenes[id], ['Idea clave', m.key, [['⭐', 'Idea clave']]]];
+  let L = document.getElementById('vidLayer');
+  if (!L) { L = document.createElement('div'); L.id = 'vidLayer'; document.body.appendChild(L); }
+  L.innerHTML = `
+    <div class="v-bars">${sc.map(() => '<i><b></b></i>').join('')}</div>
+    <div class="v-top"><button class="g-x" id="vX" aria-label="Cerrar">✕</button><span class="v-title">${m.title}</span><button class="g-x" id="vSnd" aria-label="Voz"></button></div>
+    <div class="v-stage" id="vStage"></div>
+    <div class="v-sub" id="vSub"></div>
+    <div class="v-ctrl"><button id="vPrev" aria-label="Anterior">⏮</button><button id="vPlay" class="main" aria-label="Pausa">⏸</button><button id="vNext" aria-label="Siguiente">⏭</button></div>`;
+  L.classList.add('open'); document.body.classList.add('intro-lock');
+  V = { id, i: 0, tok: 0, paused: false };
+  const paintSnd = () => { $('#vSnd').textContent = soundOn ? '🔊' : '🔇'; };
+  paintSnd();
+
+  function scene(i) {
+    vStop(); const tok = V.tok; V.i = i; V.paused = false; $('#vPlay').textContent = '⏸';
+    if (i >= sc.length) return end();
+    const [t, n, chips] = sc[i];
+    const words = n.split(' '), dur = Math.max(5, words.length * 0.4 + 1.5);
+    $$('.v-bars i b').forEach((b, k) => { b.style.transition = 'none'; b.style.width = k < i ? '100%' : '0'; });
+    const cur = $$('.v-bars i b')[i]; void cur.offsetWidth; cur.style.transition = `width ${dur}s linear`; cur.style.width = '100%';
+    const mascot = i === sc.length - 1 ? 'ana-celebrando' : vMascots[i % 3];
+    $('#vStage').className = 'v-stage';
+    $('#vStage').innerHTML = `
+      ${i === 0 ? `<div class="v-art">${artImg(id)}</div>` : ''}
+      <h3 class="v-h" key="${i}">${t}</h3>
+      <div class="v-chips">${chips.map((c, k) => `<div class="v-chip" style="animation-delay:${0.5 + k * Math.min(1.2, dur / (chips.length + 1))}s"><span>${c[0]}</span><b>${c[1]}</b></div>`).join('')}</div>
+      <img class="v-mascot" src="assets/img/${mascot}.png" alt="">`;
+    $('#vSub').innerHTML = words.map((w, k) => `<span style="animation-delay:${(k * 0.4).toFixed(2)}s">${w} </span>`).join('');
+    Promise.all([new Promise((r) => setTimeout(r, dur * 1000)), vSpeak(n, dur * 1000 + 7000)]).then(() => { if (tok === V.tok && !V.paused) scene(i + 1); });
+  }
+  function end() {
+    vStop();
+    $$('.v-bars i b').forEach((b) => { b.style.transition = 'none'; b.style.width = '100%'; });
+    const first = !watched.includes(id);
+    if (first) { watched.push(id); localStorage.setItem('d360_vids', JSON.stringify(watched)); state.xp += 10; save(); }
+    $('#vSub').innerHTML = '';
+    $('#vStage').innerHTML = `<div class="g-card v-end"><div class="v-big">🎉</div><h2>¡Mini clase completada!</h2>
+      <p>${first ? 'Ganaste <b>+10 XP</b> por ver este video.' : 'Puedes repasarla cuando quieras.'}</p>
+      <button class="btn btn-purple" id="vLesson">Ir a la unidad</button><button class="g-exit" id="vAgain">Ver de nuevo</button></div>`;
+    playSound('good'); confetti();
+    $('#vLesson').onclick = () => { vClose(); openLesson(id); };
+    $('#vAgain').onclick = () => scene(0);
+  }
+  $('#vX').onclick = vClose;
+  $('#vSnd').onclick = () => { soundOn = !soundOn; localStorage.setItem('d360_sound', soundOn ? 'on' : 'off'); paintSnd(); if (typeof paintSound === 'function') paintSound(); if (!V.paused && V.i < sc.length) scene(V.i); };
+  $('#vPrev').onclick = () => scene(Math.max(0, V.i - 1));
+  $('#vNext').onclick = () => scene(Math.min(sc.length, V.i + 1));
+  $('#vPlay').onclick = () => {
+    if (V.i >= sc.length) return scene(0);
+    if (!V.paused) { V.paused = true; vStop(); $('#vPlay').textContent = '▶'; $('#vStage').classList.add('paused'); const b = $$('.v-bars i b')[V.i]; b.style.transition = 'none'; b.style.width = getComputedStyle(b).width; }
+    else scene(V.i);
+  };
+  scene(0);
+}
+renderVideos();
