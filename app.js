@@ -222,9 +222,10 @@ function openLesson(id) {
   if (!m) return;
 
   showModal(`
-    <img class="lesson-character" src="assets/img/ana-explicando.png" alt="Ana explicando">
+    <img class="lesson-character small" src="assets/img/ana-explicando.png" alt="Ana explicando">
     <span class="eyebrow">UNIDAD ${m.id} · APRENDE</span>
     <h2 id="modalTitle">${m.title}</h2>
+    <img class="lesson-art" src="assets/unidades/unidad-${m.id}.png" onerror="this.onerror=null;this.src='assets/unidades/unidad-${m.id}.svg'" alt="Ilustración: ${m.title}">
     <p>${m.text}</p>
     <div class="lesson-box">
       <b>⭐ Idea clave</b>

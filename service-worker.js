@@ -1,21 +1,29 @@
 /* Service Worker · Dirección 360° */
 
-/* 1. Configuración de caché y recursos */
-const CACHE = 'direccion360-app-v6';
+const CACHE = 'direccion360-app-v7';
 
 const FILES = [
-  // Archivos base
+  /* Base de la aplicación */
   './',
   './index.html',
   './styles.css',
   './app.js',
   './manifest.json',
 
-  // Iconos de la aplicación
+  /* Unidades */
+  './assets/unidades/unidad-1.svg',
+  './assets/unidades/unidad-2.svg',
+  './assets/unidades/unidad-3.svg',
+  './assets/unidades/unidad-4.svg',
+  './assets/unidades/unidad-5.svg',
+  './assets/unidades/unidad-6.svg',
+  './assets/unidades/unidad-7.svg',
+
+  /* Íconos */
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
 
-  // Ilustraciones de personajes
+  /* Personajes */
   './assets/img/ana-saludando.png',
   './assets/img/ana-explicando.png',
   './assets/img/ana-pensando.png',
@@ -27,27 +35,25 @@ const FILES = [
   './assets/img/max-celebrando.png'
 ];
 
-/* 2. Instalación: guarda los recursos iniciales en caché */
+/* Instalación y guardado en caché */
 self.addEventListener('install', (e) => {
   e.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(FILES))
+    caches.open(CACHE).then((c) => c.addAll(FILES))
   );
 });
 
-/* 3. Activación: elimina versiones antiguas de la caché */
+/* Activación y limpieza de cachés antiguas */
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys().then((keys) =>
       Promise.all(
-        keys
-          .filter((key) => key !== CACHE)
-          .map((key) => caches.delete(key))
+        keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))
       )
     )
   );
 });
 
-/* 4. Intercepción de peticiones (estrategia Cache First) */
+/* Estrategia de caché con respaldo de red */
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
 
@@ -58,7 +64,7 @@ self.addEventListener('fetch', (e) => {
       return fetch(e.request)
         .then((res) => {
           const copy = res.clone();
-          caches.open(CACHE).then((cache) => cache.put(e.request, copy));
+          caches.open(CACHE).then((c) => c.put(e.request, copy));
           return res;
         })
         .catch(() => caches.match('./index.html'));
