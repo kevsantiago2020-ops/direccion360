@@ -1,5 +1,5 @@
-/* --- Configuración de caché --- */
-const CACHE = 'direccion360-app-v8';
+/* Configuración de caché */
+const CACHE = 'direccion360-app-v10';
 
 const FILES = [
   /* Archivos principales */
@@ -8,6 +8,36 @@ const FILES = [
   './styles.css',
   './app.js',
   './manifest.json',
+
+  /* Audios por unidad */
+  './assets/audio/u1-0.mp3',
+  './assets/audio/u1-1.mp3',
+  './assets/audio/u1-2.mp3',
+  './assets/audio/u1-3.mp3',
+  './assets/audio/u2-0.mp3',
+  './assets/audio/u2-1.mp3',
+  './assets/audio/u2-2.mp3',
+  './assets/audio/u2-3.mp3',
+  './assets/audio/u3-0.mp3',
+  './assets/audio/u3-1.mp3',
+  './assets/audio/u3-2.mp3',
+  './assets/audio/u3-3.mp3',
+  './assets/audio/u4-0.mp3',
+  './assets/audio/u4-1.mp3',
+  './assets/audio/u4-2.mp3',
+  './assets/audio/u4-3.mp3',
+  './assets/audio/u5-0.mp3',
+  './assets/audio/u5-1.mp3',
+  './assets/audio/u5-2.mp3',
+  './assets/audio/u5-3.mp3',
+  './assets/audio/u6-0.mp3',
+  './assets/audio/u6-1.mp3',
+  './assets/audio/u6-2.mp3',
+  './assets/audio/u6-3.mp3',
+  './assets/audio/u7-0.mp3',
+  './assets/audio/u7-1.mp3',
+  './assets/audio/u7-2.mp3',
+  './assets/audio/u7-3.mp3',
 
   /* Ilustraciones de unidades */
   './assets/unidades/unidad-1.svg',
@@ -18,57 +48,62 @@ const FILES = [
   './assets/unidades/unidad-6.svg',
   './assets/unidades/unidad-7.svg',
 
-  /* Íconos de la app */
+  /* Iconos de la app */
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
 
-  /* Personajes: Ana */
+  /* Personajes */
   './assets/img/ana-saludando.png',
   './assets/img/ana-explicando.png',
   './assets/img/ana-pensando.png',
   './assets/img/ana-celebrando.png',
   './assets/img/ana-presentando.png',
-
-  /* Personajes: Max */
   './assets/img/max-saludando.png',
   './assets/img/max-pista.png',
   './assets/img/max-confundido.png',
   './assets/img/max-celebrando.png'
 ];
 
-/* --- Instalación: guarda los archivos en caché --- */
-self.addEventListener('install', e => {
+/* Instalación y guardado en caché */
+self.addEventListener('install', (e) => {
   e.waitUntil(
-    caches.open(CACHE).then(cache => cache.addAll(FILES))
+    caches.open(CACHE).then((cache) => cache.addAll(FILES))
   );
 });
 
-/* --- Activación: elimina versiones antiguas de caché --- */
-self.addEventListener('activate', e => {
+/* Activación y limpieza de versiones anteriores */
+self.addEventListener('activate', (e) => {
   e.waitUntil(
-    caches.keys().then(keys =>
+    caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter(key => key !== CACHE)
-          .map(key => caches.delete(key))
+          .filter((key) => key !== CACHE)
+          .map((key) => caches.delete(key))
       )
     )
   );
 });
 
-/* --- Peticiones: responde desde caché o red --- */
-self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
+/* Interceptación de peticiones */
+self.addEventListener('fetch', (e) => {
+  if (e.request.headers.has('range') || /\.mp4(\?|$)/.test(e.request.url)) {
+    return;
+  }
 
-  e.respondWith(
-    caches.match(e.request).then(cached => {
-      return cached || fetch(e.request)
-        .then(res => {
-          const copy = res.clone();
-          caches.open(CACHE).then(cache => cache.put(e.request, copy));
-          return res;
-        })
-        .catch(() => caches.match('./index.html'));
-    })
-  );
+  if (e.request.method === 'GET') {
+    e.respondWith(
+      caches.match(e.request).then((cached) => {
+        return (
+          cached ||
+          fetch(e.request)
+            .then((res) => {
+              const copy = res.clone();
+              caches.open(CACHE).then((cache) => cache.put(e.request, copy));
+              return res;
+            })
+            .catch(() => caches.match('./index.html'))
+        );
+      })
+    );
+  }
 });

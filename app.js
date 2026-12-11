@@ -717,6 +717,13 @@ function gEnd(crisis) {
 
 
 /* ===== MINI CLASES ANIMADAS (videos dentro de la app) ===== */
+const narrDur = {"1": [11.57, 10.65, 8.31, 5.04], "2": [9.25, 10.46, 8.76, 4.51], "3": [7.16, 9.33, 8.12, 5.85], "4": [10.25, 10.97, 8.58, 5.19], "5": [7.56, 5.28, 7.58, 5.15], "6": [6.32, 7.05, 6.49, 3.4], "7": [6.41, 5.83, 6.62, 4.47]};
+// Narración: archivos MP3 (compatibles con iPhone y todos los navegadores). Si uno falla, usa la voz del dispositivo.
+function vNarrate(i, n, dur) {
+  if (!soundOn || !V || !V.audio) return;
+  const a = V.audio; a.src = `assets/audio/u${V.id}-${i}.mp3`;
+  const p = a.play(); if (p && p.catch) p.catch(() => vSpeak(n, dur * 1000));
+}
 const videoScenes = {
   1: [['Dirigir es orientar', 'La dirección es la etapa del proceso administrativo que pone en marcha lo planeado y organizado. Su misión es orientar los esfuerzos de las personas hacia los objetivos de la organización.', [['🧭', 'Guiar'], ['🎯', 'Objetivos'], ['👥', 'Personas']]],
       ['Guiar, influir y coordinar', 'Para lograrlo, quien dirige guía al equipo, influye en su forma de trabajar con la comunicación y el ejemplo, y coordina las actividades para que todos avancen en la misma dirección.', [['🧭', 'Guiar'], ['🌟', 'Influir'], ['🔗', 'Coordinar']]],
@@ -755,8 +762,8 @@ function renderVideos() {
 
 let V = null;
 const vMascots = ['ana-explicando', 'max-saludando', 'ana-pensando', 'max-celebrando'];
-function vStop() { if (V) V.tok++; try { speechSynthesis.cancel(); } catch (e) {} }
-function vClose() { vStop(); $('#vidLayer').classList.remove('open'); document.body.classList.remove('intro-lock'); renderVideos(); }
+function vStop() { if (V) { V.tok++; if (V.audio) V.audio.pause(); } try { speechSynthesis.cancel(); } catch (e) {} }
+function vClose() { vStop(); const L = $('#vidLayer'); L.classList.remove('open'); L.innerHTML = ''; document.body.classList.remove('intro-lock'); renderVideos(); }
 function vSpeak(txt, maxMs) {
   return new Promise((res) => {
     const t = setTimeout(res, maxMs);
@@ -783,7 +790,8 @@ function playVideo(id) {
     <div class="v-sub" id="vSub"></div>
     <div class="v-ctrl"><button id="vPrev" aria-label="Anterior">⏮</button><button id="vPlay" class="main" aria-label="Pausa">⏸</button><button id="vNext" aria-label="Siguiente">⏭</button></div>`;
   L.classList.add('open'); document.body.classList.add('intro-lock');
-  V = { id, i: 0, tok: 0, paused: false };
+  V = { id, i: 0, tok: 0, paused: false, audio: new Audio() };
+  V.audio.preload = 'auto';
   const paintSnd = () => { $('#vSnd').textContent = soundOn ? '🔊' : '🔇'; };
   paintSnd();
 
@@ -791,7 +799,7 @@ function playVideo(id) {
     vStop(); const tok = V.tok; V.i = i; V.paused = false; $('#vPlay').textContent = '⏸';
     if (i >= sc.length) return end();
     const [t, n, chips] = sc[i];
-    const words = n.split(' '), dur = Math.max(5, words.length * 0.4 + 1.5);
+    const words = n.split(' '), real = (narrDur[id] || [])[i], dur = real ? real + 0.5 : Math.max(5, words.length * 0.4 + 1.5);
     $$('.v-bars i b').forEach((b, k) => { b.style.transition = 'none'; b.style.width = k < i ? '100%' : '0'; });
     const cur = $$('.v-bars i b')[i]; void cur.offsetWidth; cur.style.transition = `width ${dur}s linear`; cur.style.width = '100%';
     const mascot = i === sc.length - 1 ? 'ana-celebrando' : vMascots[i % 3];
@@ -801,8 +809,9 @@ function playVideo(id) {
       <h3 class="v-h" key="${i}">${t}</h3>
       <div class="v-chips">${chips.map((c, k) => `<div class="v-chip" style="animation-delay:${0.5 + k * Math.min(1.2, dur / (chips.length + 1))}s"><span>${c[0]}</span><b>${c[1]}</b></div>`).join('')}</div>
       <img class="v-mascot" src="assets/img/${mascot}.png" alt="">`;
-    $('#vSub').innerHTML = words.map((w, k) => `<span style="animation-delay:${(k * 0.4).toFixed(2)}s">${w} </span>`).join('');
-    Promise.all([new Promise((r) => setTimeout(r, dur * 1000)), vSpeak(n, dur * 1000 + 7000)]).then(() => { if (tok === V.tok && !V.paused) scene(i + 1); });
+    $('#vSub').innerHTML = words.map((w, k) => `<span style="animation-delay:${(k * (dur - 1.2) / words.length).toFixed(2)}s">${w} </span>`).join('');
+    vNarrate(i, n, dur);
+    new Promise((r) => setTimeout(r, dur * 1000)).then(() => { if (tok === V.tok && !V.paused) scene(i + 1); });
   }
   function end() {
     vStop();
