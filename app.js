@@ -450,7 +450,7 @@ function trueFalse() {
 $$('[data-go]').forEach((b) => b.addEventListener('click', () => go(b.dataset.go)));
 
 $('#dailyChallenge').onclick = challenge;
-$('#startChallenge').onclick = leaderGame;
+$('#startChallenge').onclick = planeGame;
 
 $('#resetProgress').onclick = () => {
 if (confirm('¿Seguro que deseas borrar tus puntos y unidades completadas?')) {
@@ -634,87 +634,99 @@ const leaderEvents = [
     { x: 'Dejar que se las arregle solo', m: -10, p: -10, c: -8, w: 'Sin orientación, la persona no sabe cómo contribuir.' },
     { x: 'Darle las tareas más difíciles', m: -8, p: 3, c: -5, w: 'Asignar sin orientar puede abrumar.' }] }
 ];
-let G = null;
-const gClamp = (v) => Math.max(0, Math.min(100, v));
+/* ===== JUEGO: Vuelo del líder =====
+   Pilota el avión y atraviesa la nube con la mejor decisión. Usa las situaciones de leaderEvents. */
+let P = null;
+const PLANE_SVG = '<svg viewBox="0 0 64 72"><path d="M32 2C36 2 38 10 38 18V30L60 44V50L38 44V58L46 64V68L32 64L18 68V64L26 58V44L4 50V44L26 30V18C26 10 28 2 32 2Z" fill="#fff" stroke="#5b34e8" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="32" cy="17" rx="4.2" ry="8" fill="#27c6e8"/><path d="M26 44L6 49M38 44L58 49" stroke="#ff4fa3" stroke-width="3" stroke-linecap="round"/></svg>';
+const PLANE_ROUNDS = 8;
 
-function leaderGame() {
-  let L = document.getElementById('gameLayer');
-  if (!L) { L = document.createElement('div'); L.id = 'gameLayer'; document.body.appendChild(L); }
+function planeGame() {
+  let L = document.getElementById('planeLayer');
+  if (!L) { L = document.createElement('div'); L.id = 'planeLayer'; document.body.appendChild(L); }
   L.innerHTML = `
-    <div class="g-top"><button class="g-x" id="gX" aria-label="Salir del juego">✕</button><span class="g-round" id="gRound">Preparación</span><span class="g-score" id="gScore">⚡ 0</span></div>
-    <div class="g-meters">${GM.map(([k, ic, n]) => `<div class="g-m"><span>${ic}</span><div><small>${n}</small><i><b id="gm-${k}"></b></i></div><em id="gd-${k}"></em></div>`).join('')}</div>
-    <div class="g-stage" id="gStage"></div>`;
-  L.classList.add('open');
-  document.body.classList.add('intro-lock');
-  G = { r: 0, m: 60, p: 60, c: 60, best: 0, xp: 0, playing: false, ev: [...leaderEvents].sort(() => Math.random() - .5).slice(0, 6) };
-  $('#gX').onclick = () => {
-    if (!G.playing || confirm('¿Salir del juego? Perderás esta partida.')) { L.classList.remove('open'); document.body.classList.remove('intro-lock'); }
-  };
-  gMeters();
-  $('#gStage').innerHTML = `
-    <img class="g-ana" src="assets/img/ana-presentando.png" alt="Ana">
-    <div class="g-card"><span class="eyebrow">NUEVA MISIÓN</span><h2>Eres el nuevo líder del equipo</h2>
-    <p>Durante 6 semanas enfrentarás situaciones reales. Cada decisión sube o baja tu <b>motivación</b>, <b>productividad</b> y <b>comunicación</b>. Si un indicador cae demasiado, ¡el equipo entra en crisis!</p>
-    <button class="btn btn-purple" id="gGo">¡Empezar! →</button></div>`;
-  $('#gGo').onclick = () => { G.playing = true; gRound(); };
-}
+    <div class="g-top"><button class="g-x" id="pX" aria-label="Salir">✕</button><span class="g-round" id="pRound">Vuelo del líder</span><span class="g-score" id="pLives">❤️❤️❤️</span></div>
+    <div class="p-prompt" id="pPrompt">✈️ Elige la nube correcta</div>
+    <div class="p-sky" id="pSky">
+      <i class="p-deco" style="left:8%;animation-duration:7s"></i><i class="p-deco" style="left:70%;animation-duration:9s;animation-delay:-3s"></i><i class="p-deco" style="left:40%;animation-duration:11s;animation-delay:-6s"></i>
+      <div class="p-clouds" id="pClouds"></div>
+      <div class="p-plane" id="pPlane">${PLANE_SVG}</div>
+      <div class="p-fb" id="pFb"></div>
+      <div class="p-overlay" id="pOv"></div>
+    </div>
+    <div class="p-ctrl"><button id="pL" aria-label="Izquierda">◀</button><span id="pScore">⚡ 0</span><button id="pR" aria-label="Derecha">▶</button></div>`;
+  L.classList.add('open'); document.body.classList.add('intro-lock');
+  const me = P = { r: 0, lives: 3, ok: 0, xp: 0, lane: 1, x: 0.5, prev: 0.5, state: 'intro', t: 0, fall: 10, clouds: [], tm: null, ev: [...leaderEvents].sort(() => Math.random() - .5).slice(0, PLANE_ROUNDS), last: performance.now() };
+  const close = () => { clearTimeout(me.tm); me.state = 'off'; L.classList.remove('open'); document.body.classList.remove('intro-lock'); };
+  $('#pX').onclick = () => { if (me.state === 'intro' || me.state === 'end' || confirm('¿Salir del juego? Perderás esta partida.')) close(); };
+  const move = (d) => { me.lane = Math.max(0, Math.min(2, me.lane + d)); };
+  $('#pL').onclick = () => move(-1); $('#pR').onclick = () => move(1);
+  const sky = $('#pSky');
+  const laneAt = (e) => { const r = sky.getBoundingClientRect(); me.lane = Math.max(0, Math.min(2, Math.floor((e.clientX - r.left) / r.width * 3))); };
+  sky.onpointerdown = (e) => { if (e.target.closest('button')) return; laneAt(e); sky.setPointerCapture(e.pointerId); sky.onpointermove = laneAt; };
+  sky.onpointerup = sky.onpointercancel = () => { sky.onpointermove = null; };
+  document.onkeydown = (e) => { if (me.state === 'off') return; if (e.key === 'ArrowLeft') move(-1); if (e.key === 'ArrowRight') move(1); };
 
-function gMeters(d) {
-  GM.forEach(([k]) => {
-    const b = $('#gm-' + k); b.style.width = G[k] + '%';
-    b.className = G[k] <= 25 ? 'low' : G[k] <= 50 ? 'mid' : '';
-    const e = $('#gd-' + k);
-    if (d && d[k]) { e.textContent = (d[k] > 0 ? '+' : '') + d[k]; e.className = 'pop ' + (d[k] > 0 ? 'up' : 'down'); }
-    else { e.textContent = ''; e.className = ''; }
-  });
-  $('#gScore').textContent = '⚡ ' + G.xp;
-}
+  $('#pOv').innerHTML = `<div class="g-card"><span class="eyebrow">NUEVA MISIÓN</span><h2>Vuelo del líder</h2>
+    <p>Pilota tu avión ✈️ y atraviesa la <b>nube con la mejor decisión</b> antes de que lleguen a ti. Muévete tocando un carril, deslizando el dedo o con las flechas ◀ ▶.<br>Tienes 3 ❤️: si eliges una nube de tormenta, pierdes una.</p>
+    <button class="btn btn-purple" id="pGo">¡Despegar! →</button></div>`;
+  $('#pGo').onclick = () => { $('#pOv').innerHTML = ''; round(); };
 
-function gRound() {
-  const ev = G.ev[G.r];
-  $('#gRound').textContent = `Semana ${G.r + 1} de 6`;
-  const opts = ev.o.map((o, i) => ({ ...o, q: [2, 0, 1][i] })).sort(() => Math.random() - .5);
-  $('#gStage').innerHTML = `
-    <div class="g-scene"><img class="g-ana" src="assets/img/ana-pensando.png" alt="Ana"><div class="g-bubble"><span>${ev.e}</span><p>${ev.t}</p></div></div>
-    <div class="g-opts">${opts.map((o, i) => `<button class="g-opt" data-o="${i}"><b>${'ABC'[i]}</b>${o.x}</button>`).join('')}</div>
-    <div id="gFb"></div>`;
-  $$('.g-opt').forEach((btn) => btn.onclick = () => {
-    const o = opts[Number(btn.dataset.o)];
-    $$('.g-opt').forEach((x) => { x.disabled = true; x.classList.add('dim'); });
-    btn.classList.remove('dim'); btn.classList.add(['bad', 'mid', 'best'][o.q]);
-    const d = { m: o.m, p: o.p, c: o.c };
-    GM.forEach(([k]) => G[k] = gClamp(G[k] + d[k]));
-    const gain = [0, 3, 12][o.q]; G.xp += gain; if (o.q === 2) G.best++;
-    gMeters(d);
-    playSound(o.q === 2 ? 'good' : 'bad'); if (o.q === 2) confetti();
-    const crisis = GM.some(([k]) => G[k] <= 10), last = G.r === 5;
-    $('#gFb').innerHTML = `<div class="g-fb ${['bad', 'mid', 'best'][o.q]}"><b>${['Mala decisión', 'Decisión regular', '¡Gran decisión!'][o.q]} · +${gain} XP</b><p>${o.w}</p></div>
-      <button class="btn btn-purple" id="gNext">${crisis || last ? 'Ver resultado' : 'Siguiente semana →'}</button>`;
-    $('#gNext').onclick = () => { G.r++; (crisis || last) ? gEnd(crisis) : gRound(); };
-    $('#gFb').scrollIntoView({ behavior: 'smooth', block: 'end' });
-  });
+  function round() {
+    const ev = me.ev[me.r]; me.t = 0; me.state = 'fly'; me.fall = Math.max(6, 10.5 - me.r * 0.5);
+    $('#pRound').textContent = `Vuelo ${me.r + 1} de ${PLANE_ROUNDS}`;
+    $('#pPrompt').innerHTML = `<span>${ev.e}</span> ${ev.t}`;
+    $('#pFb').className = 'p-fb';
+    const opts = ev.o.map((o, i) => ({ ...o, ok: i === 0 })).sort(() => Math.random() - .5);
+    $('#pClouds').innerHTML = opts.map((o, i) => `<div class="p-cloud" style="left:${i * 33.333 + 1.2}%"><span>${o.x}</span></div>`).join('');
+    me.clouds = opts.map((o, i) => ({ ...o, el: $('#pClouds').children[i] }));
+  }
+  function judge() {
+    me.state = 'fb';
+    const c = me.clouds[me.lane], good = me.clouds.find((x) => x.ok), fb = $('#pFb');
+    me.clouds.forEach((x) => { if (x !== c && x !== good) x.el.classList.add('dim'); });
+    if (c.ok) {
+      me.ok++; me.xp += 12; c.el.classList.add('good'); playSound('good'); confetti();
+      fb.innerHTML = `<b>¡Gran decisión! +12 XP</b><br>${c.w}`; fb.className = 'p-fb show good';
+    } else {
+      me.lives--; c.el.classList.add('bad'); good.el.classList.add('good'); playSound('bad'); if (navigator.vibrate) navigator.vibrate(120);
+      $('#pPlane').classList.add('hit'); setTimeout(() => $('#pPlane').classList.remove('hit'), 600);
+      fb.innerHTML = `<b>¡Turbulencia!</b> La mejor opción era: <u>${good.x}</u><br>${good.w}`; fb.className = 'p-fb show bad';
+    }
+    $('#pLives').textContent = '❤️'.repeat(me.lives) + '🖤'.repeat(3 - me.lives);
+    $('#pScore').textContent = '⚡ ' + me.xp;
+    me.tm = setTimeout(() => { me.r++; (me.lives <= 0 || me.r >= PLANE_ROUNDS) ? end() : round(); }, 3200);
+  }
+  function end() {
+    me.state = 'end'; $('#pFb').className = 'p-fb'; $('#pClouds').innerHTML = '';
+    const out = me.lives <= 0, stars = out ? 0 : me.ok >= 7 ? 3 : me.ok >= 5 ? 2 : 1, bonus = out ? 0 : 20, total = me.xp + bonus;
+    state.xp += total; save();
+    const T = [['¡Aterrizaje de emergencia!', 'Te quedaste sin vidas. Repasa las unidades y vuelve a despegar.', 'max-confundido'],
+      ['¡Aterrizaste!', 'Completaste el vuelo. Repasa los videos para afinar tus decisiones.', 'ana-explicando'],
+      ['¡Buen piloto líder!', 'Elegiste varias decisiones acertadas. ¡Sigue así!', 'ana-celebrando'],
+      ['¡Líder 360°!', 'Volaste casi perfecto: tus decisiones fueron muy acertadas.', 'max-celebrando']][stars];
+    $('#pRound').textContent = 'Resultado';
+    $('#pOv').innerHTML = `<div class="g-card"><img class="g-ana" style="height:110px;margin:-6px auto 0;display:block" src="assets/img/${T[2]}.png" alt="">
+      <div class="g-stars">${[1, 2, 3].map((n) => `<span class="${n <= stars ? 'on' : ''}">★</span>`).join('')}</div><h2>${T[0]}</h2><p>${T[1]}</p>
+      <p class="g-sum">Nubes correctas: <b>${me.ok}/${me.r}</b> · XP ganado: <b>+${total}</b>${bonus ? ' (incluye +20 por terminar)' : ''}</p>
+      <button class="btn btn-purple" id="pAgain">Volar de nuevo</button><button class="g-exit" id="pExit">Salir</button></div>`;
+    if (stars >= 2) { playSound('good'); confetti(); } else playSound('bad');
+    $('#pAgain').onclick = planeGame; $('#pExit').onclick = close;
+  }
+  function tick(now) {
+    if (me.state === 'off' || !L.classList.contains('open')) return;
+    const dt = Math.min(0.05, (now - me.last) / 1000); me.last = now;
+    const target = me.lane * 0.3333 + 0.1667; me.prev = me.x; me.x += (target - me.x) * Math.min(1, dt * 9);
+    const H = sky.clientHeight, pl = $('#pPlane');
+    pl.style.left = me.x * 100 + '%'; pl.style.transform = `translateX(-50%) rotate(${Math.max(-25, Math.min(25, (me.x - me.prev) * 4000 * dt * 10))}deg)`;
+    if (me.state === 'fly') {
+      me.t += dt; const p = Math.min(1, me.t / me.fall), ch = 112;
+      me.clouds.forEach((c) => { c.el.style.transform = `translateY(${-ch + p * (H - 70)}px)`; });
+      if (p >= 1) judge();
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame((t) => { me.last = t; tick(t); });
 }
-
-function gEnd(crisis) {
-  const stars = crisis ? 0 : G.best >= 5 ? 3 : G.best >= 3 ? 2 : 1;
-  const bonus = crisis ? 0 : 20, total = G.xp + bonus;
-  state.xp += total; save();
-  const T = [['¡Equipo en crisis!', 'Un indicador cayó demasiado. Escucha, comunica y reconoce para sostener al equipo.', 'max-confundido'],
-    ['Buen intento', 'Terminaste el reto. Practica más la comunicación y el reconocimiento.', 'ana-explicando'],
-    ['¡Buen líder!', 'Tomaste varias decisiones acertadas. Sigue afinando tu estilo.', 'ana-celebrando'],
-    ['¡Líder 360°!', 'Dirigiste con comunicación, motivación y liderazgo. ¡Excelente!', 'max-celebrando']][stars];
-  $('#gRound').textContent = 'Resultado';
-  $('#gStage').innerHTML = `
-    <img class="g-ana big" src="assets/img/${T[2]}.png" alt="">
-    <div class="g-card"><div class="g-stars">${[1, 2, 3].map((n) => `<span class="${n <= stars ? 'on' : ''}">★</span>`).join('')}</div>
-    <h2>${T[0]}</h2><p>${T[1]}</p>
-    <p class="g-sum">Decisiones geniales: <b>${G.best}/6</b> · XP ganado: <b>+${total}</b>${bonus ? ' (incluye +20 por terminar)' : ''}</p>
-    <button class="btn btn-purple" id="gAgain">Jugar de nuevo</button><button class="g-exit" id="gExit">Salir</button></div>`;
-  if (stars >= 2) { playSound('good'); confetti(); } else playSound('bad');
-  $('#gAgain').onclick = leaderGame;
-  $('#gExit').onclick = () => { $('#gameLayer').classList.remove('open'); document.body.classList.remove('intro-lock'); };
-}
-
 
 /* ===== MINI CLASES ANIMADAS (videos dentro de la app) ===== */
 const narrDur = {"1": [11.57, 10.65, 8.31, 5.04], "2": [9.25, 10.46, 8.76, 4.51], "3": [7.16, 9.33, 8.12, 5.85], "4": [10.25, 10.97, 8.58, 5.19], "5": [7.56, 5.28, 7.58, 5.15], "6": [6.32, 7.05, 6.49, 3.4], "7": [6.41, 5.83, 6.62, 4.47]};

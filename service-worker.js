@@ -1,15 +1,16 @@
-/* Configuración de caché */
-const CACHE = 'direccion360-app-v10';
+// Nombre de la caché actual
+const CACHE = 'direccion360-app-v11';
 
+// Archivos que se guardarán para uso sin conexión
 const FILES = [
-  /* Archivos principales */
+  // Archivos principales
   './',
   './index.html',
   './styles.css',
   './app.js',
   './manifest.json',
 
-  /* Audios por unidad */
+  // Audios
   './assets/audio/u1-0.mp3',
   './assets/audio/u1-1.mp3',
   './assets/audio/u1-2.mp3',
@@ -39,7 +40,7 @@ const FILES = [
   './assets/audio/u7-2.mp3',
   './assets/audio/u7-3.mp3',
 
-  /* Ilustraciones de unidades */
+  // Gráficos de unidades
   './assets/unidades/unidad-1.svg',
   './assets/unidades/unidad-2.svg',
   './assets/unidades/unidad-3.svg',
@@ -48,11 +49,11 @@ const FILES = [
   './assets/unidades/unidad-6.svg',
   './assets/unidades/unidad-7.svg',
 
-  /* Iconos de la app */
+  // Iconos de la aplicación
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
 
-  /* Personajes */
+  // Imágenes de personajes
   './assets/img/ana-saludando.png',
   './assets/img/ana-explicando.png',
   './assets/img/ana-pensando.png',
@@ -64,45 +65,40 @@ const FILES = [
   './assets/img/max-celebrando.png'
 ];
 
-/* Instalación y guardado en caché */
-self.addEventListener('install', (e) => {
+// Instalación del service worker y guardado de archivos
+self.addEventListener('install', e => {
   e.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(FILES))
+    caches.open(CACHE).then(cache => cache.addAll(FILES))
   );
 });
 
-/* Activación y limpieza de versiones anteriores */
-self.addEventListener('activate', (e) => {
+// Activación y limpieza de cachés antiguas
+self.addEventListener('activate', e => {
   e.waitUntil(
-    caches.keys().then((keys) =>
+    caches.keys().then(keys =>
       Promise.all(
-        keys
-          .filter((key) => key !== CACHE)
-          .map((key) => caches.delete(key))
+        keys.filter(key => key !== CACHE).map(key => caches.delete(key))
       )
     )
   );
 });
 
-/* Interceptación de peticiones */
-self.addEventListener('fetch', (e) => {
+// Interceptar peticiones de red
+self.addEventListener('fetch', e => {
+  // Ignorar videos o peticiones parciales
   if (e.request.headers.has('range') || /\.mp4(\?|$)/.test(e.request.url)) {
     return;
   }
 
+  // Responder desde caché o buscar en la red si es GET
   if (e.request.method === 'GET') {
     e.respondWith(
-      caches.match(e.request).then((cached) => {
-        return (
-          cached ||
-          fetch(e.request)
-            .then((res) => {
-              const copy = res.clone();
-              caches.open(CACHE).then((cache) => cache.put(e.request, copy));
-              return res;
-            })
-            .catch(() => caches.match('./index.html'))
-        );
+      caches.match(e.request).then(cached => {
+        return cached || fetch(e.request).then(res => {
+          const copy = res.clone();
+          caches.open(CACHE).then(cache => cache.put(e.request, copy));
+          return res;
+        }).catch(() => caches.match('./index.html'));
       })
     );
   }
